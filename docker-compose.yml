@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  mariadb: # <--- NAMA LAYANAN SUDAH 'mariadb'
+    image: mariadb:10.6
+    container_name: hesk-db-container
+    environment:
+      MYSQL_ROOT_PASSWORD: your_root_password_super_secure
+      MYSQL_DATABASE: hesk_database
+      MYSQL_USER: user # <--- SAMA DENGAN ERROR LOG
+      MYSQL_PASSWORD: user2025 # <--- SAMA DENGAN ERROR LOG
+    volumes:
+      - ./db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  hesk:
+    image: ghcr.io/luketainton/hesk:latest
+    container_name: hesk-app-container
+    ports:
+      - "8080:80" 
+    depends_on:
+      - mariadb # <--- Depends pada 'mariadb'
+    volumes:
+      - ./hesk_data:/var/www/html/hesk/uploads
+    restart: unless-stopped
